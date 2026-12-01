@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.6.0 - 2026-12-01
 ### Added
 - **Room temperature from Plugwise** — new optional `plugwise_zone` setting. The plugin polls a JSON endpoint (default: the local energy dashboard at `http://127.0.0.1:8080/api/now`) once a minute and shows `pw.zone.<zone>.temperature` as the current temperature instead of the AC's own sensor, which reads several degrees too high near the ceiling. The heating/cooling/idle state uses the same value. Falls back to the AC sensor when the endpoint is unreachable or the value is older than `room_temperature_max_age` (default 20 min, because the energy logger only re-stores unchanged values every 15 min). Optional `room_temperature_url` overrides the endpoint.
 ### Changed
