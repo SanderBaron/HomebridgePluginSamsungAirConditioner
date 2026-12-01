@@ -73,6 +73,18 @@ npm install -g homebridge-samsung-ac-port2878
 | `keep_alive.initial_delay` | `10000` | Milliseconds before first keep-alive packet |
 | `keep_alive.interval` | `10000` | Milliseconds between keep-alive packets |
 | `keep_alive.probes` | `10` | Number of failed probes before treating connection as closed |
+| `plugwise_zone` | — | Show the room temperature of this Plugwise zone (e.g. `"kantoor"`) instead of the AC's own sensor |
+| `room_temperature_url` | `http://127.0.0.1:8080/api/now` | JSON endpoint with the zone temperatures (see below) |
+| `room_temperature_max_age` | `1200` | Seconds a zone value stays valid; older or missing values fall back to the AC sensor |
+
+### Room temperature from Plugwise
+
+The AC's built-in sensor sits in the indoor unit near the ceiling and reads several degrees too high,
+especially while the unit is off. With `plugwise_zone` set, the plugin polls `room_temperature_url`
+once a minute and uses `values["pw.zone.<plugwise_zone>.temperature"]` (format `[value, unix_ts]`) as
+the current temperature, also for the heating/cooling/idle state. If the endpoint is unreachable or the
+value is older than `room_temperature_max_age`, it falls back to the AC sensor. The `State updated:` log
+line keeps reporting the AC's own sensor.
 
 ---
 
@@ -80,7 +92,7 @@ npm install -g homebridge-samsung-ac-port2878
 
 - Turn AC on and off
 - Get and set target temperature
-- Get current temperature
+- Get current temperature (optionally from a Plugwise zone instead of the AC sensor)
 - Get and set operating mode (cool / heat / auto)
 - Get and set swing mode
 - Get and set wind level (rotation speed)
