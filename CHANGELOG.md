@@ -5,6 +5,7 @@
 - **Escalating reconnect backoff** — after a session ends the plugin now waits 5 s, then 30 s, then 2 min, then at most 5 min between attempts (was a fixed 5 s, or 30 s after ECONNRESET). This applies to every way a session can end: `ETIMEDOUT`, `EHOSTUNREACH`, `ECONNRESET`, "Connection ended" by the unit and the dead-socket detector. The backoff only drops back to 5 s after a session that stayed authenticated for at least 60 s, so a unit that accepts and then drops the session right away is no longer hammered every few seconds. `ECONNRESET` still never retries within 30 s.
 - Each reconnect line now logs the wait, the attempt number, how long the previous session was up and the last socket error, e.g. `Trying to reconnect in 30s (attempt 2, previous session up 4s, last error ETIMEDOUT)...`.
 ### Fixed
+- **No more "Unhandled error thrown inside write handler"** — every HomeKit get/set handler is now wrapped: a failure (no connection yet, `read ECONNRESET`, a rejected command) is logged as `<handler> failed: <reason>` and returned to HomeKit as `SERVICE_COMMUNICATION_FAILURE` ("No Response"), instead of Homebridge reporting an unhandled plugin error.
 - Only one reconnect timer can be pending at a time, and events from a socket that has already been replaced are ignored, so a late `close` can no longer start a second, parallel reconnect loop.
 
 ## 4.6.0 - 2026-12-01
