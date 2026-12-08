@@ -6,6 +6,7 @@
 - Each reconnect line now logs the wait, the attempt number, how long the previous session was up and the last socket error, e.g. `Trying to reconnect in 30s (attempt 2, previous session up 4s, last error ETIMEDOUT)...`.
 ### Fixed
 - **No more "Unhandled error thrown inside write handler"** — every HomeKit get/set handler is now wrapped: a failure (no connection yet, `read ECONNRESET`, a rejected command) is logged as `<handler> failed: <reason>` and returned to HomeKit as `SERVICE_COMMUNICATION_FAILURE` ("No Response"), instead of Homebridge reporting an unhandled plugin error.
+- **Commands no longer hang when the unit ends the session cleanly** — a command still waiting for the AC's confirmation (e.g. `Active=1`) is now rejected when the session ends without a socket error ("Connection ended", a `close` without `end`, the dead-socket detector or a reconnect), not only on a socket error. HomeKit gets "No Response" right away instead of a write that never completes. Each command is called back exactly once, and it is not resent after the reconnect, so a stale command can never reach the unit later. Covered by `npm test` (`test/pending-commands.test.js`, a fake socket, no Homebridge needed).
 - Only one reconnect timer can be pending at a time, and events from a socket that has already been replaced are ignored, so a late `close` can no longer start a second, parallel reconnect loop.
 
 ## 4.6.0 - 2026-12-01
